@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { clearToken, getToken } from './auth-storage';
+import { clientEnv } from './env';
 
 export class ApiError extends Error {
   status: number;
@@ -23,8 +24,8 @@ export class ApiError extends Error {
   }
 }
 
-const baseURL = process.env.NEXT_PUBLIC_API_URL
-  ? `${process.env.NEXT_PUBLIC_API_URL.replace(/\/$/, '')}/api`
+const baseURL = clientEnv.apiUrl
+  ? `${clientEnv.apiUrl}/api`
   : 'http://localhost:5000/api';
 
 export const api = axios.create({

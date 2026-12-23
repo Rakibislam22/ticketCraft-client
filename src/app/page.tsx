@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { ArrowRight, CreditCard, Search, TicketCheck } from 'lucide-react';
 import type { Event, PaginatedResponse } from '@/types/api';
@@ -6,6 +7,7 @@ import { DEMO_UPCOMING_EVENTS } from '@/lib/demo-events';
 import { EventCard } from '@/components/events/EventCard';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { Skeleton } from '@/components/ui/Skeleton';
 
 async function getUpcomingEvents(): Promise<{
   events: Event[];
@@ -54,8 +56,72 @@ const STEPS = [
   },
 ];
 
-export default async function HomePage() {
+async function UpcomingEventsSection() {
   const { events, isSample } = await getUpcomingEvents();
+
+  return (
+    <>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2
+            id="upcoming-heading"
+            className="text-2xl font-semibold tracking-tight text-ink"
+          >
+            Upcoming events
+          </h2>
+          {isSample ? (
+            <p className="mt-1 text-xs text-muted">
+              Showing sample demo events until the API server is connected.
+            </p>
+          ) : null}
+        </div>
+
+        <Link
+          href="/events"
+          className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-accent hover:text-accent-strong"
+        >
+          <span>View all events</span>
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </div>
+
+      {events.length > 0 ? (
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {events.map((event) => (
+            <EventCard key={event.id} event={event} />
+          ))}
+        </div>
+      ) : (
+        <EmptyState
+          message="No upcoming events are listed right now."
+          action={
+            <Link
+              href="/events"
+              className="inline-flex min-h-[44px] items-center rounded-[8px] border border-border bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-alt"
+            >
+              Browse catalogue
+            </Link>
+          }
+        />
+      )}
+    </>
+  );
+}
+
+function UpcomingEventsFallback() {
+  return (
+    <div className="space-y-6">
+      <Skeleton className="h-8 w-48" />
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: 3 }).map((_, idx) => (
+          <Skeleton key={idx} className="h-72 w-full" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function HomePage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
@@ -115,49 +181,9 @@ export default async function HomePage() {
       </section>
 
       <section className="py-10 sm:py-12" aria-labelledby="upcoming-heading">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2
-              id="upcoming-heading"
-              className="text-2xl font-semibold tracking-tight text-ink"
-            >
-              Upcoming events
-            </h2>
-            {isSample ? (
-              <p className="mt-1 text-xs text-muted">
-                Showing sample demo events until the API server is connected.
-              </p>
-            ) : null}
-          </div>
-
-          <Link
-            href="/events"
-            className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-accent hover:text-accent-strong"
-          >
-            <span>View all events</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </div>
-
-        {events.length > 0 ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {events.map((event) => (
-              <EventCard key={event.id} event={event} />
-            ))}
-          </div>
-        ) : (
-          <EmptyState
-            message="No upcoming events are listed right now."
-            action={
-              <Link
-                href="/events"
-                className="inline-flex min-h-[44px] items-center rounded-[8px] border border-border bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-alt"
-              >
-                Browse catalogue
-              </Link>
-            }
-          />
-        )}
+        <Suspense fallback={<UpcomingEventsFallback />}>
+          <UpcomingEventsSection />
+        </Suspense>
       </section>
 
       <section
