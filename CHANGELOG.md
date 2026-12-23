@@ -19,6 +19,7 @@ Dates are `YYYY-MM-DD` in `Asia/Dhaka`.
 ## [Unreleased]
 
 ### Added
+- Client environment setup (`.env.example`, `src/lib/env.ts`) connecting `NEXT_PUBLIC_API_URL` to the backend API.
 - Agent setup for the client: `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, rules, skills (including `unslop`), workflows and docs `01`–`11`.
 - API contract v1.0 in `docs/04-API-CONTRACT.md`, shared with the server repo.
 - Landing page (`/`), `Navbar`, `Footer`, `EventCard`, `SeatMeter`, and UI primitives (`Button`, `Badge`, `Input`, `Select`, `Pagination`, `Skeleton`, `EmptyState`, `ErrorState`) (R5.1).
@@ -28,6 +29,9 @@ Dates are `YYYY-MM-DD` in `Asia/Dhaka`.
 
 ### Changed
 - Adopted HeroUI (`@heroui/react@3.2.9`, `@heroui/styles@3.2.9`) for `Button`, `Skeleton`, `Badge`, and `EventCard`, with `#2A4900` as primary color and black as secondary color.
+
+### Fixed
+- Wrapped `HomePage` upcoming events fetch in `<Suspense>` in `src/app/page.tsx` to satisfy Next.js 16 `cacheComponents` prerendering.
 
 ### Decisions
 - Defaults D1–D14 proposed in `docs/decisions.md`; none confirmed by the owner yet.
