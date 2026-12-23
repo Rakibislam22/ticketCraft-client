@@ -15,6 +15,14 @@ export function formatMoney(amountMinor: number, currency = 'usd'): string {
   }).format(amountMinor / 100);
 }
 
+export function toMinor(decimalInput: string): number {
+  const cleaned = decimalInput.trim();
+  if (!cleaned) return 0;
+  const parsed = Number(cleaned);
+  if (!Number.isFinite(parsed) || parsed < 0) return 0;
+  return Math.round(parsed * 100);
+}
+
 export function formatEventDate(isoString: string, includeZone = false): string {
   const date = new Date(isoString);
 
