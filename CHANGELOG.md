@@ -26,6 +26,10 @@ Dates are `YYYY-MM-DD` in `Asia/Dhaka`.
 - Public events catalogue (`/events`) with URL-synced search, filters, sort, and server-side pagination (R3.3).
 - Event details page (`/events/[id]`) with Dhaka time formatting, `SeatMeter`, mobile sticky bar, and `BuyPanel` (`POST /orders` -> Stripe redirect) (R4.1).
 - Auth foundation (`auth-storage.ts`, `safe-next.ts`, `api.ts`, `auth-context.tsx`, `schemas.ts`, `AppProviders.tsx`) and `/login`, `/register` pages (R2.1, R2.6) (needs owner review).
+- Dashboard shell, `PrivateRoute`, `RoleGuard`, `/dashboard` redirect, `StatTile`, `ConfirmDialog`, and `Textarea` (R1.1, R1.2, R2.6).
+- Admin dashboard (`/dashboard/admin`, `/dashboard/admin/users`, `/dashboard/admin/events`, `/dashboard/admin/payments`) (R1.4, R4.4).
+- Organizer dashboard (`/dashboard/organizer`, `/dashboard/organizer/events`, `/dashboard/organizer/events/new`, `/dashboard/organizer/events/[id]/edit`) (R3.1, R3.4).
+- Attendee dashboard (`/dashboard/attendee`, `/dashboard/attendee/orders`, `/dashboard/attendee/orders/[id]`) and Stripe return pages (`/payment/success`, `/payment/cancel`) (R1.3, R4.1, R4.2, R4.4).
 
 ### Changed
 - Adopted HeroUI (`@heroui/react@3.2.9`, `@heroui/styles@3.2.9`) for `Button`, `Skeleton`, `Badge`, and `EventCard`, with `#2A4900` as primary color and black as secondary color.
