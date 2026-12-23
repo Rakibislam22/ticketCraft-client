@@ -21,6 +21,14 @@ Dates are `YYYY-MM-DD` in `Asia/Dhaka`.
 ### Added
 - Agent setup for the client: `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, rules, skills (including `unslop`), workflows and docs `01`–`11`.
 - API contract v1.0 in `docs/04-API-CONTRACT.md`, shared with the server repo.
+- Landing page (`/`), `Navbar`, `Footer`, `EventCard`, `SeatMeter`, and UI primitives (`Button`, `Badge`, `Input`, `Select`, `Pagination`, `Skeleton`, `EmptyState`, `ErrorState`) (R5.1).
+- Public events catalogue (`/events`) with URL-synced search, filters, sort, and server-side pagination (R3.3).
+- Event details page (`/events/[id]`) with Dhaka time formatting, `SeatMeter`, mobile sticky bar, and `BuyPanel` (`POST /orders` -> Stripe redirect) (R4.1).
+- Auth foundation (`auth-storage.ts`, `safe-next.ts`, `api.ts`, `auth-context.tsx`, `schemas.ts`, `AppProviders.tsx`) and `/login`, `/register` pages (R2.1, R2.6) (needs owner review).
+
+### Changed
+- Adopted HeroUI (`@heroui/react@3.2.9`, `@heroui/styles@3.2.9`) for `Button`, `Skeleton`, `Badge`, and `EventCard`, with `#2A4900` as primary color and black as secondary color.
 
 ### Decisions
 - Defaults D1–D14 proposed in `docs/decisions.md`; none confirmed by the owner yet.
+- `D6-v2` in `docs/decisions.md`: switched Google login method from Firebase to Google OAuth 2.0 (`@react-oauth/google`).
