@@ -1,19 +1,34 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import {
+  Instrument_Sans,
+  Space_Grotesk,
+  Space_Mono,
+} from 'next/font/google';
 import { AppProviders } from '@/components/providers/AppProviders';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import './globals.css';
 
-const inter = Inter({
-  variable: '--font-inter',
+const instrumentSans = Instrument_Sans({
+  variable: '--font-instrument-sans',
+  subsets: ['latin'],
+});
+
+const spaceGrotesk = Space_Grotesk({
+  variable: '--font-space-grotesk',
+  subsets: ['latin'],
+});
+
+const spaceMono = Space_Mono({
+  variable: '--font-space-mono',
+  weight: ['400', '700'],
   subsets: ['latin'],
 });
 
 export const metadata: Metadata = {
-  title: 'TicketCraft — Event Tickets in Bangladesh',
+  title: 'TicketCraft — Live Events & Box Office',
   description:
-    'Browse upcoming concerts, tech meetups, sports screenings, and workshops across Bangladesh.',
+    'Browse verified venues across Bangladesh with real-time seat inventory and instant digital ticket delivery.',
 };
 
 export default function RootLayout({
@@ -22,7 +37,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      className={`${instrumentSans.variable} ${spaceGrotesk.variable} ${spaceMono.variable} h-full antialiased`}
+    >
       <body className="flex min-h-full flex-col bg-bg text-ink">
         <AppProviders>
           <Navbar />

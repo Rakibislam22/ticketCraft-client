@@ -19,7 +19,7 @@ interface BadgeProps {
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
   neutral: 'bg-surface-alt text-muted border-border',
-  accent: 'bg-accent-tint text-accent-strong border-accent/20',
+  accent: 'bg-accent-tint text-accent border-accent/20',
   success: 'bg-emerald-50 text-success border-emerald-200',
   warning: 'bg-amber-50 text-warning border-amber-200',
   danger: 'bg-red-50 text-danger border-red-200',
@@ -35,7 +35,7 @@ export function Badge({
     <Chip
       size="sm"
       variant="soft"
-      className={`rounded-[6px] border px-2 py-0.5 text-xs font-medium leading-5 ${TONE_CLASSES[tone]} ${className}`}
+      className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold leading-4 ${TONE_CLASSES[tone]} ${className}`}
     >
       <Chip.Label>{children}</Chip.Label>
     </Chip>

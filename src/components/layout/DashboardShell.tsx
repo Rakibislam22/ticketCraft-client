@@ -11,12 +11,12 @@ import {
   Menu,
   PlusCircle,
   ShoppingBag,
+  Ticket,
   Users,
   X,
 } from 'lucide-react';
 import type { Role } from '@/types/api';
 import { useAuth } from '@/lib/auth-context';
-import { Badge } from '@/components/ui/Badge';
 
 interface NavItem {
   label: string;
@@ -27,23 +27,42 @@ interface NavItem {
 const MENU_BY_ROLE: Record<Role, NavItem[]> = {
   attendee: [
     { label: 'Overview', href: '/dashboard/attendee', icon: LayoutDashboard },
-    { label: 'My orders', href: '/dashboard/attendee/orders', icon: ShoppingBag },
+    {
+      label: 'Order History',
+      href: '/dashboard/attendee/orders',
+      icon: ShoppingBag,
+    },
+    { label: 'Browse Events', href: '/events', icon: Calendar },
   ],
   organizer: [
     { label: 'Overview', href: '/dashboard/organizer', icon: LayoutDashboard },
-    { label: 'My events', href: '/dashboard/organizer/events', icon: Calendar },
+    { label: 'My Events', href: '/dashboard/organizer/events', icon: Calendar },
     {
-      label: 'Create event',
+      label: 'Create Event',
       href: '/dashboard/organizer/events/new',
       icon: PlusCircle,
     },
   ],
   admin: [
-    { label: 'Overview', href: '/dashboard/admin', icon: LayoutDashboard },
-    { label: 'Users', href: '/dashboard/admin/users', icon: Users },
+    {
+      label: 'Platform Overview',
+      href: '/dashboard/admin',
+      icon: LayoutDashboard,
+    },
+    { label: 'Users & Roles', href: '/dashboard/admin/users', icon: Users },
     { label: 'Events', href: '/dashboard/admin/events', icon: Calendar },
-    { label: 'Payments', href: '/dashboard/admin/payments', icon: CreditCard },
+    {
+      label: 'All Payments',
+      href: '/dashboard/admin/payments',
+      icon: CreditCard,
+    },
   ],
+};
+
+const ROLE_LABEL: Record<Role, string> = {
+  attendee: 'Attendee',
+  organizer: 'Organizer Studio',
+  admin: 'System Admin',
 };
 
 export function DashboardShell({ children }: { children: ReactNode }) {
@@ -71,11 +90,13 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between p-4">
       <div>
-        <div className="mb-4 rounded-[8px] border border-border bg-surface-alt px-3 py-2.5">
-          <p className="truncate text-sm font-semibold text-ink">{user.name}</p>
-          <div className="mt-1">
-            <Badge tone="accent">{user.role}</Badge>
-          </div>
+        <div className="mb-5 flex items-center gap-2.5 px-2">
+          <span className="flex h-7 w-7 items-center justify-center rounded-[4px] bg-accent text-white">
+            <Ticket className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
+          <span className="font-display text-base font-bold text-ink">
+            TicketCraft
+          </span>
         </div>
 
         <nav className="space-y-1" aria-label="Dashboard">
@@ -87,9 +108,9 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                 key={item.href}
                 href={item.href}
                 onClick={() => setDrawerOpen(false)}
-                className={`flex min-h-[44px] items-center gap-2.5 rounded-[8px] px-3 text-sm font-medium transition-colors ${
+                className={`flex min-h-[40px] items-center gap-2.5 rounded-[4px] px-3 text-sm font-medium transition-colors duration-100 ${
                   active
-                    ? 'bg-accent-tint text-accent-strong'
+                    ? 'bg-accent font-semibold text-white'
                     : 'text-muted hover:bg-surface-alt hover:text-ink'
                 }`}
               >
@@ -101,30 +122,35 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         </nav>
       </div>
 
-      <div className="border-t border-border pt-4">
+      <div className="flex items-center justify-between gap-2 border-t border-border pt-4">
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold text-ink">{user.name}</p>
+          <p className="truncate text-xs text-muted">{ROLE_LABEL[user.role]}</p>
+        </div>
         <button
           type="button"
           onClick={() => {
             setDrawerOpen(false);
             logout();
           }}
-          className="flex min-h-[44px] w-full items-center gap-2.5 rounded-[8px] px-3 text-sm font-medium text-muted transition-colors hover:bg-surface-alt hover:text-ink"
+          aria-label="Log out"
+          title="Log out"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border border-border bg-surface text-muted transition-colors hover:border-outline hover:text-ink"
         >
-          <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>Log out</span>
+          <LogOut className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
     </div>
   );
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
       <div className="mb-4 flex items-center justify-between lg:hidden">
         <button
           type="button"
           onClick={() => setDrawerOpen(true)}
           aria-label="Open dashboard menu"
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-[8px] border border-border bg-surface px-3.5 text-sm font-medium text-ink hover:bg-surface-alt"
+          className="inline-flex min-h-[40px] items-center gap-2 rounded-[4px] border border-border bg-surface px-3.5 text-sm font-semibold text-ink hover:bg-surface-alt"
         >
           <Menu className="h-4 w-4" aria-hidden="true" />
           <span>Menu</span>
@@ -142,14 +168,16 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             className="fixed inset-0 bg-black/40"
             onClick={() => setDrawerOpen(false)}
           />
-          <aside className="relative z-10 flex h-full w-64 flex-col border-r border-border bg-surface">
+          <aside className="relative z-10 flex h-full w-60 flex-col border-r border-border bg-surface">
             <div className="flex items-center justify-between border-b border-border px-4 py-3">
-              <span className="text-sm font-semibold text-ink">Dashboard</span>
+              <span className="font-display text-sm font-bold text-ink">
+                Menu
+              </span>
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
                 aria-label="Close dashboard menu"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] text-ink hover:bg-surface-alt"
+                className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-[4px] text-ink hover:bg-surface-alt"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -159,8 +187,8 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-6 lg:flex-row">
-        <aside className="hidden w-60 shrink-0 rounded-[8px] border border-border bg-surface lg:block">
+      <div className="flex flex-col gap-8 lg:flex-row">
+        <aside className="hidden w-60 shrink-0 self-start rounded-[4px] border border-border bg-surface lg:block">
           {sidebarContent}
         </aside>
 

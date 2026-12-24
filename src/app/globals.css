@@ -2,41 +2,52 @@
 @import "@heroui/styles";
 
 :root {
-  --bg: #fafaf7;
-  --background: #fafaf7;
-  --surface: #ffffff;
-  --surface-alt: #f1efe8;
-  --border: #e4e2da;
-  --ink: #16181d;
-  --foreground: #16181d;
-  --muted: #5b6170;
+  /* Espresso & Sage Studio tokens */
+  --bg: #FAF9F6;
+  --background: #FAF9F6;
+  --surface: #FFFFFF;
+  --surface-alt: #F4F3F1;
+  --surface-high: #EFEEEB;
+  --border: #C4C9B7;
+  --outline: #74796A;
+  --ink: #1A1C1A;
+  --foreground: #1A1C1A;
+  --muted: #43493B;
   --accent: #2A4900;
-  --accent-foreground: #ffffff;
-  --accent-strong: #1f3600;
-  --accent-tint: #eef5e6;
+  --accent-foreground: #FFFFFF;
+  --accent-strong: #3F6212;
+  --accent-tint: #E0E5D2;
+  --secondary-rust: #A53C19;
+  --secondary-rust-tint: #FFDBD1;
   --focus: #2A4900;
-  --success: #15803d;
-  --warning: #b45309;
-  --danger: #b91c1c;
-  --info: #1d4ed8;
-  --radius: 0.5rem;
+  --success: #166534;
+  --warning: #B45309;
+  --danger: #BA1A1A;
+  --info: #1D4ED8;
+  --radius: 0.25rem;
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-alt: var(--surface-alt);
+  --color-surface-high: var(--surface-high);
   --color-border: var(--border);
+  --color-outline: var(--outline);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
   --color-accent-tint: var(--accent-tint);
+  --color-rust: var(--secondary-rust);
+  --color-rust-tint: var(--secondary-rust-tint);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
   --color-info: var(--info);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-space-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 html {
@@ -50,6 +61,15 @@ body {
   font-family: var(--font-sans);
   line-height: 1.5;
   overflow-x: hidden;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .tabular-nums {

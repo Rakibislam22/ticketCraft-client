@@ -3,96 +3,107 @@
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight } from 'lucide-react';
-import type { Event, PaginatedResponse, User } from '@/types/api';
 import { api } from '@/lib/api';
+import { formatMoney } from '@/lib/format';
+import { queryKeys } from '@/lib/query-keys';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { StatTile, StatTileSkeleton } from '@/components/ui/StatTile';
 
+interface AdminStats {
+  role: 'admin';
+  totals: {
+    users: number;
+    attendees: number;
+    organizers: number;
+    admins: number;
+    blockedUsers: number;
+    events: number;
+    pendingEvents: number;
+    orders: number;
+    paidOrders: number;
+    revenueMinor: number;
+  };
+}
+
 export default function AdminOverviewPage() {
-  const usersQuery = useQuery({
-    queryKey: ['admin-overview-users'],
+  const { data, isLoading, isError, error, refetch } = useQuery({
+    queryKey: queryKeys.stats(),
     queryFn: async () => {
-      const res = await api.get<PaginatedResponse<User>>('/admin/users?limit=1');
+      const res = await api.get<AdminStats>('/dashboard/stats');
       return res.data;
     },
   });
-
-  const eventsQuery = useQuery({
-    queryKey: ['admin-overview-events'],
-    queryFn: async () => {
-      const res = await api.get<PaginatedResponse<Event>>('/admin/events?limit=1');
-      return res.data;
-    },
-  });
-
-  const pendingQuery = useQuery({
-    queryKey: ['admin-overview-pending-events'],
-    queryFn: async () => {
-      const res = await api.get<PaginatedResponse<Event>>(
-        '/admin/events?status=pending&limit=1',
-      );
-      return res.data;
-    },
-  });
-
-  const isLoading =
-    usersQuery.isLoading || eventsQuery.isLoading || pendingQuery.isLoading;
-  const isError =
-    usersQuery.isError || eventsQuery.isError || pendingQuery.isError;
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">
-          Admin overview
-        </h1>
-        <p className="mt-1 text-sm text-muted">
-          Manage users, review pending events, and monitor platform activity.
-        </p>
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p className="font-mono text-xs font-bold uppercase tracking-wider text-rust">
+            Admin Control Plane
+          </p>
+          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-ink">
+            Users, Roles & Payments
+          </h1>
+        </div>
+
+        <span className="rounded-[2px] border border-border bg-surface px-3 py-1.5 font-mono text-xs font-medium text-muted">
+          JWT Role Guard: Active
+        </span>
       </div>
 
       {isLoading ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <StatTileSkeleton />
           <StatTileSkeleton />
           <StatTileSkeleton />
           <StatTileSkeleton />
         </div>
-      ) : isError ? (
+      ) : isError || !data ? (
         <ErrorState
-          message="Could not load admin overview."
-          onRetry={() => {
-            usersQuery.refetch();
-            eventsQuery.refetch();
-            pendingQuery.refetch();
-          }}
+          message={
+            error instanceof Error
+              ? error.message
+              : 'Could not load admin stats.'
+          }
+          onRetry={() => refetch()}
         />
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatTile
-            label="Total users"
-            value={usersQuery.data?.meta.total ?? 0}
+            label="Gross ticket volume"
+            value={formatMoney(data.totals.revenueMinor)}
+            hint={`${data.totals.paidOrders} paid orders`}
           />
           <StatTile
-            label="Total events"
-            value={eventsQuery.data?.meta.total ?? 0}
+            label="Registered users"
+            value={data.totals.users}
+            hint={`${data.totals.organizers} organizers · ${data.totals.attendees} attendees`}
           />
           <StatTile
             label="Pending approvals"
-            value={pendingQuery.data?.meta.total ?? 0}
-            hint="Events waiting for review"
+            value={data.totals.pendingEvents}
+            hint={`${data.totals.events} total events`}
+          />
+          <StatTile
+            label="Blocked accounts"
+            value={data.totals.blockedUsers}
+            tone={data.totals.blockedUsers > 0 ? 'danger' : 'default'}
+            hint="Cannot sign in or call APIs"
           />
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Link
           href="/dashboard/admin/events"
-          className="flex items-center justify-between rounded-[8px] border border-border bg-surface p-5 transition-colors hover:border-ink/25"
+          className="flex items-center justify-between rounded-[4px] border border-border bg-surface p-5 transition-colors hover:border-outline"
         >
           <div>
-            <p className="text-base font-semibold text-ink">Review events</p>
-            <p className="mt-1 text-sm text-muted">
-              Approve or reject pending organizer submissions.
+            <p className="font-display text-base font-bold text-ink">
+              Moderate Events
+            </p>
+            <p className="mt-1 text-xs text-muted">
+              Approve or reject pending submissions.
             </p>
           </div>
           <ArrowRight className="h-4 w-4 text-muted" aria-hidden="true" />
@@ -100,12 +111,29 @@ export default function AdminOverviewPage() {
 
         <Link
           href="/dashboard/admin/users"
-          className="flex items-center justify-between rounded-[8px] border border-border bg-surface p-5 transition-colors hover:border-ink/25"
+          className="flex items-center justify-between rounded-[4px] border border-border bg-surface p-5 transition-colors hover:border-outline"
         >
           <div>
-            <p className="text-base font-semibold text-ink">Manage users</p>
-            <p className="mt-1 text-sm text-muted">
-              Update roles or block and unblock accounts.
+            <p className="font-display text-base font-bold text-ink">
+              Users & Roles
+            </p>
+            <p className="mt-1 text-xs text-muted">
+              Change roles or block accounts.
+            </p>
+          </div>
+          <ArrowRight className="h-4 w-4 text-muted" aria-hidden="true" />
+        </Link>
+
+        <Link
+          href="/dashboard/admin/payments"
+          className="flex items-center justify-between rounded-[4px] border border-border bg-surface p-5 transition-colors hover:border-outline"
+        >
+          <div>
+            <p className="font-display text-base font-bold text-ink">
+              All Payments
+            </p>
+            <p className="mt-1 text-xs text-muted">
+              Inspect orders and payment statuses.
             </p>
           </div>
           <ArrowRight className="h-4 w-4 text-muted" aria-hidden="true" />

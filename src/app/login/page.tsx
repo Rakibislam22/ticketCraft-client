@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Ticket } from 'lucide-react';
 import { toast } from 'sonner';
 import { ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
@@ -68,18 +69,39 @@ function LoginForm() {
 
   return (
     <div className="mx-auto flex max-w-md flex-col px-4 py-12 sm:py-16">
-      <div className="rounded-[8px] border border-border bg-surface p-6 sm:p-8">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">
-          Log in
+      <div className="mb-6 text-center">
+        <div className="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-[4px] bg-accent text-white">
+          <Ticket className="h-5 w-5" aria-hidden="true" />
+        </div>
+        <h1 className="font-display text-3xl font-bold tracking-tight text-ink">
+          Welcome to TicketCraft
         </h1>
-        <p className="mt-1 text-sm text-muted">
-          Use your TicketCraft account to buy tickets or manage events.
+        <p className="mt-1.5 text-sm text-muted">
+          Sign in to manage tickets, host events, or moderate the platform.
         </p>
+      </div>
+
+      <div className="rounded-[4px] border border-border bg-surface p-6 sm:p-8">
+        <div className="mb-6 grid grid-cols-2 rounded-[4px] border border-border bg-surface-alt p-1">
+          <span className="flex min-h-[36px] items-center justify-center rounded-[2px] bg-surface text-xs font-semibold text-ink">
+            Sign In
+          </span>
+          <Link
+            href={
+              nextParam
+                ? `/register?next=${encodeURIComponent(nextParam)}`
+                : '/register'
+            }
+            className="flex min-h-[36px] items-center justify-center rounded-[2px] text-xs font-medium text-muted hover:text-ink"
+          >
+            Create Account
+          </Link>
+        </div>
 
         {blockedNotice ? (
           <div
             role="alert"
-            className="mt-4 rounded-[8px] border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-danger"
+            className="mb-4 rounded-[4px] border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-danger"
           >
             Your account is blocked.
           </div>
@@ -88,7 +110,7 @@ function LoginForm() {
         {formError ? (
           <div
             role="alert"
-            className="mt-4 rounded-[8px] border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-danger"
+            className="mb-4 rounded-[4px] border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-danger"
           >
             {formError}
           </div>
@@ -96,11 +118,11 @@ function LoginForm() {
 
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="mt-6 space-y-4"
+          className="space-y-4"
           noValidate
         >
           <Input
-            label="Email"
+            label="Email address"
             type="email"
             autoComplete="email"
             placeholder="you@example.com"
@@ -117,28 +139,10 @@ function LoginForm() {
             {...register('password')}
           />
 
-          <Button
-            type="submit"
-            loading={isSubmitting}
-            className="w-full"
-          >
-            Log in
+          <Button type="submit" loading={isSubmitting} className="w-full">
+            Sign In
           </Button>
         </form>
-
-        <p className="mt-6 text-center text-sm text-muted">
-          No account yet?{' '}
-          <Link
-            href={
-              nextParam
-                ? `/register?next=${encodeURIComponent(nextParam)}`
-                : '/register'
-            }
-            className="font-medium text-accent hover:text-accent-strong"
-          >
-            Sign up
-          </Link>
-        </p>
       </div>
     </div>
   );
@@ -149,7 +153,7 @@ export default function LoginPage() {
     <Suspense
       fallback={
         <div className="mx-auto max-w-md px-4 py-12">
-          <div className="h-80 animate-pulse rounded-[8px] border border-border bg-surface" />
+          <div className="h-80 animate-pulse rounded-[4px] border border-border bg-surface" />
         </div>
       }
     >

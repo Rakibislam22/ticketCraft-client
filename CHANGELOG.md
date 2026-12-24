@@ -32,6 +32,7 @@ Dates are `YYYY-MM-DD` in `Asia/Dhaka`.
 - Attendee dashboard (`/dashboard/attendee`, `/dashboard/attendee/orders`, `/dashboard/attendee/orders/[id]`) and Stripe return pages (`/payment/success`, `/payment/cancel`) (R1.3, R4.1, R4.2, R4.4).
 
 ### Changed
+- Redesigned the entire UI to match the Espresso & Sage Studio design system (`Space Grotesk`, `Instrument Sans`, `Space Mono`, `#FAF9F6` ground, `#2A4900` primary, `#A53C19` burnt-rust accents, `4px` modular grid, and `1px` borders).
 - Adopted HeroUI (`@heroui/react@3.2.9`, `@heroui/styles@3.2.9`) for `Button`, `Skeleton`, `Badge`, and `EventCard`, with `#2A4900` as primary color and black as secondary color.
 
 ### Fixed

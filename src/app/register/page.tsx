@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Ticket } from 'lucide-react';
 import { toast } from 'sonner';
 import { ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
@@ -75,18 +76,39 @@ function RegisterForm() {
 
   return (
     <div className="mx-auto flex max-w-md flex-col px-4 py-12 sm:py-16">
-      <div className="rounded-[8px] border border-border bg-surface p-6 sm:p-8">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">
+      <div className="mb-6 text-center">
+        <div className="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-[4px] bg-accent text-white">
+          <Ticket className="h-5 w-5" aria-hidden="true" />
+        </div>
+        <h1 className="font-display text-3xl font-bold tracking-tight text-ink">
           Create an account
         </h1>
-        <p className="mt-1 text-sm text-muted">
+        <p className="mt-1.5 text-sm text-muted">
           Choose whether you are buying tickets or hosting events.
         </p>
+      </div>
+
+      <div className="rounded-[4px] border border-border bg-surface p-6 sm:p-8">
+        <div className="mb-6 grid grid-cols-2 rounded-[4px] border border-border bg-surface-alt p-1">
+          <Link
+            href={
+              nextParam
+                ? `/login?next=${encodeURIComponent(nextParam)}`
+                : '/login'
+            }
+            className="flex min-h-[36px] items-center justify-center rounded-[2px] text-xs font-medium text-muted hover:text-ink"
+          >
+            Sign In
+          </Link>
+          <span className="flex min-h-[36px] items-center justify-center rounded-[2px] bg-surface text-xs font-semibold text-ink">
+            Create Account
+          </span>
+        </div>
 
         {formError ? (
           <div
             role="alert"
-            className="mt-4 rounded-[8px] border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-danger"
+            className="mb-4 rounded-[4px] border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-danger"
           >
             {formError}
           </div>
@@ -94,15 +116,15 @@ function RegisterForm() {
 
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="mt-6 space-y-4"
+          className="space-y-4"
           noValidate
         >
           <fieldset className="space-y-2">
-            <legend className="text-sm font-medium text-ink">
+            <legend className="text-sm font-semibold text-ink">
               Account type
             </legend>
             <div className="grid grid-cols-2 gap-3">
-              <label className="flex min-h-[44px] cursor-pointer items-center justify-center rounded-[8px] border border-border bg-surface px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-alt has-[:checked]:border-accent has-[:checked]:bg-accent-tint has-[:checked]:text-accent-strong">
+              <label className="flex min-h-[42px] cursor-pointer items-center justify-center rounded-[4px] border border-border bg-surface px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-alt has-[:checked]:border-accent has-[:checked]:bg-accent-tint has-[:checked]:font-semibold has-[:checked]:text-accent">
                 <input
                   type="radio"
                   value="attendee"
@@ -111,7 +133,7 @@ function RegisterForm() {
                 />
                 Attendee
               </label>
-              <label className="flex min-h-[44px] cursor-pointer items-center justify-center rounded-[8px] border border-border bg-surface px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-alt has-[:checked]:border-accent has-[:checked]:bg-accent-tint has-[:checked]:text-accent-strong">
+              <label className="flex min-h-[42px] cursor-pointer items-center justify-center rounded-[4px] border border-border bg-surface px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-alt has-[:checked]:border-accent has-[:checked]:bg-accent-tint has-[:checked]:font-semibold has-[:checked]:text-accent">
                 <input
                   type="radio"
                   value="organizer"
@@ -138,7 +160,7 @@ function RegisterForm() {
           />
 
           <Input
-            label="Email"
+            label="Email address"
             type="email"
             autoComplete="email"
             placeholder="you@example.com"
@@ -156,28 +178,10 @@ function RegisterForm() {
             {...register('password')}
           />
 
-          <Button
-            type="submit"
-            loading={isSubmitting}
-            className="w-full"
-          >
-            Sign up
+          <Button type="submit" loading={isSubmitting} className="w-full">
+            Create Account
           </Button>
         </form>
-
-        <p className="mt-6 text-center text-sm text-muted">
-          Already have an account?{' '}
-          <Link
-            href={
-              nextParam
-                ? `/login?next=${encodeURIComponent(nextParam)}`
-                : '/login'
-            }
-            className="font-medium text-accent hover:text-accent-strong"
-          >
-            Log in
-          </Link>
-        </p>
       </div>
     </div>
   );
@@ -188,7 +192,7 @@ export default function RegisterPage() {
     <Suspense
       fallback={
         <div className="mx-auto max-w-md px-4 py-12">
-          <div className="h-96 animate-pulse rounded-[8px] border border-border bg-surface" />
+          <div className="h-96 animate-pulse rounded-[4px] border border-border bg-surface" />
         </div>
       }
     >

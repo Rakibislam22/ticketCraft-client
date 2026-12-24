@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Calendar, CreditCard, Plus, Ticket } from 'lucide-react';
 import type { Order, OrderStatus } from '@/types/api';
 import { api } from '@/lib/api';
 import { formatEventDate, formatMoney } from '@/lib/format';
@@ -26,7 +26,7 @@ interface AttendeeStats {
 }
 
 const ORDER_BADGE: Record<OrderStatus, { label: string; tone: BadgeTone }> = {
-  pending: { label: 'Pending payment', tone: 'warning' },
+  pending: { label: 'Pending', tone: 'warning' },
   paid: { label: 'Paid', tone: 'success' },
   cancelled: { label: 'Cancelled', tone: 'neutral' },
   expired: { label: 'Expired', tone: 'neutral' },
@@ -42,34 +42,34 @@ export default function AttendeeOverviewPage() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">
-            My dashboard
-          </h1>
-          <p className="mt-1 text-sm text-muted">
-            Your ticket purchases and upcoming events.
+          <p className="font-mono text-xs font-bold uppercase tracking-wider text-accent">
+            Attendee Workspace
           </p>
+          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-ink">
+            My Tickets & Orders
+          </h1>
         </div>
 
         <Link
           href="/events"
-          className="inline-flex min-h-[44px] items-center rounded-[8px] bg-accent px-4 text-sm font-medium text-white hover:bg-accent-strong"
+          className="inline-flex min-h-[42px] items-center gap-2 rounded-[4px] bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-strong"
         >
-          Browse events
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          <span>Book New Event</span>
         </Link>
       </div>
 
       {isLoading ? (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatTileSkeleton />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <StatTileSkeleton />
             <StatTileSkeleton />
             <StatTileSkeleton />
           </div>
-          <Skeleton className="h-48 w-full" />
+          <Skeleton className="h-56 w-full" />
         </div>
       ) : isError || !data ? (
         <ErrorState
@@ -80,16 +80,24 @@ export default function AttendeeOverviewPage() {
         />
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatTile label="Total orders" value={data.totals.orders} />
-            <StatTile label="Tickets bought" value={data.totals.ticketsBought} />
-            <StatTile
-              label="Total spent"
-              value={formatMoney(data.totals.spentMinor)}
-            />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <StatTile
               label="Upcoming events"
               value={data.totals.upcomingEvents}
+              hint={`${data.totals.paidOrders} confirmed orders`}
+              icon={<Calendar className="h-4 w-4" aria-hidden="true" />}
+            />
+            <StatTile
+              label="Tickets purchased"
+              value={data.totals.ticketsBought}
+              hint={`Across ${data.totals.orders} orders`}
+              icon={<Ticket className="h-4 w-4" aria-hidden="true" />}
+            />
+            <StatTile
+              label="Total spent"
+              value={formatMoney(data.totals.spentMinor)}
+              hint="Verified payments"
+              icon={<CreditCard className="h-4 w-4" aria-hidden="true" />}
             />
           </div>
 
@@ -97,54 +105,116 @@ export default function AttendeeOverviewPage() {
             <div className="flex items-center justify-between">
               <h2
                 id="recent-orders-heading"
-                className="text-lg font-semibold text-ink"
+                className="font-display text-xl font-bold text-ink"
               >
-                Recent orders
+                Booking & payment history
               </h2>
               <Link
                 href="/dashboard/attendee/orders"
-                className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:text-accent-strong"
+                className="inline-flex items-center gap-1 font-mono text-xs font-bold uppercase tracking-wider text-accent hover:text-accent-strong"
               >
                 <span>View all</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
 
             {data.recentOrders.length > 0 ? (
-              <div className="space-y-3">
-                {data.recentOrders.map((order) => {
-                  const badge = ORDER_BADGE[order.status];
-                  return (
-                    <Link
-                      key={order.id}
-                      href={`/dashboard/attendee/orders/${order.id}`}
-                      className="flex flex-col justify-between gap-3 rounded-[8px] border border-border bg-surface p-4 transition-colors hover:border-ink/25 sm:flex-row sm:items-center"
-                    >
-                      <div className="space-y-1">
-                        <Badge tone={badge.tone}>{badge.label}</Badge>
-                        <p className="text-base font-semibold text-ink">
+              <>
+                <div className="hidden overflow-hidden rounded-[4px] border border-border bg-surface md:block">
+                  <table className="w-full text-left text-sm">
+                    <thead className="border-b border-border bg-surface-alt text-xs font-semibold text-muted">
+                      <tr>
+                        <th className="px-4 py-3">Order ID</th>
+                        <th className="px-4 py-3">Event</th>
+                        <th className="px-4 py-3">Seats</th>
+                        <th className="px-4 py-3">Amount</th>
+                        <th className="px-4 py-3">Status</th>
+                        <th className="px-4 py-3 text-right">Pass</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border">
+                      {data.recentOrders.map((order) => {
+                        const badge = ORDER_BADGE[order.status];
+                        return (
+                          <tr key={order.id} className="hover:bg-surface-alt/50">
+                            <td className="px-4 py-3.5 font-mono text-xs text-muted">
+                              #TC-{order.id.slice(-4).toUpperCase()}
+                            </td>
+                            <td className="px-4 py-3.5">
+                              <p className="font-semibold text-ink">
+                                {order.event.title}
+                              </p>
+                              <p className="font-mono text-xs text-muted">
+                                {formatEventDate(order.event.startsAt)}
+                              </p>
+                            </td>
+                            <td className="px-4 py-3.5 text-muted tabular-nums">
+                              {order.quantity} × Standard
+                            </td>
+                            <td className="px-4 py-3.5 font-mono font-bold text-ink tabular-nums">
+                              {formatMoney(order.totalMinor, order.currency)}
+                            </td>
+                            <td className="px-4 py-3.5">
+                              <Badge tone={badge.tone}>{badge.label}</Badge>
+                            </td>
+                            <td className="px-4 py-3.5 text-right">
+                              {order.status === 'pending' && order.checkoutUrl ? (
+                                <a
+                                  href={order.checkoutUrl}
+                                  className="inline-flex min-h-[34px] items-center rounded-[4px] bg-accent px-3 text-xs font-semibold text-white hover:bg-accent-strong"
+                                >
+                                  Complete Pay
+                                </a>
+                              ) : (
+                                <Link
+                                  href={`/dashboard/attendee/orders/${order.id}`}
+                                  className="inline-flex min-h-[34px] items-center rounded-[4px] border border-border bg-surface px-3 text-xs font-semibold text-ink hover:border-outline"
+                                >
+                                  View Pass
+                                </Link>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="space-y-3 md:hidden">
+                  {data.recentOrders.map((order) => {
+                    const badge = ORDER_BADGE[order.status];
+                    return (
+                      <Link
+                        key={order.id}
+                        href={`/dashboard/attendee/orders/${order.id}`}
+                        className="block rounded-[4px] border border-border bg-surface p-4"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <Badge tone={badge.tone}>{badge.label}</Badge>
+                          <span className="font-mono text-sm font-bold text-ink tabular-nums">
+                            {formatMoney(order.totalMinor, order.currency)}
+                          </span>
+                        </div>
+                        <p className="mt-2 font-display text-base font-bold text-ink">
                           {order.event.title}
                         </p>
-                        <p className="text-xs text-muted">
+                        <p className="mt-1 font-mono text-xs text-muted">
                           {formatEventDate(order.event.startsAt)} ·{' '}
-                          {order.quantity}{' '}
-                          {order.quantity === 1 ? 'ticket' : 'tickets'}
+                          {order.quantity} tickets
                         </p>
-                      </div>
-                      <span className="text-base font-semibold text-ink tabular-nums">
-                        {formatMoney(order.totalMinor, order.currency)}
-                      </span>
-                    </Link>
-                  );
-                })}
-              </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </>
             ) : (
               <EmptyState
                 message="You have no orders yet."
                 action={
                   <Link
                     href="/events"
-                    className="inline-flex min-h-[44px] items-center rounded-[8px] bg-accent px-4 text-sm font-medium text-white hover:bg-accent-strong"
+                    className="inline-flex min-h-[42px] items-center rounded-[4px] bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-strong"
                   >
                     Browse events
                   </Link>

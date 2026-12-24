@@ -79,13 +79,29 @@ export function BuyPanel({ initialEvent, isFuture }: BuyPanelProps) {
   return (
     <div
       id="buy-panel"
-      className="rounded-[8px] border border-border bg-surface p-5 shadow-[0_1px_2px_rgba(22,24,29,0.04)]"
+      className="rounded-[4px] border border-border bg-surface p-6"
     >
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-sm text-muted">Ticket price</span>
-        <span className="text-2xl font-semibold text-ink tabular-nums">
-          {formatMoney(event.priceMinor, event.currency)}
+        <h2 className="font-display text-xl font-bold text-ink">
+          Select Tickets
+        </h2>
+        <span className="font-mono text-xs font-bold text-rust tabular-nums">
+          {event.availableSeats} / {event.totalSeats} available
         </span>
+      </div>
+
+      <div className="mt-4 rounded-[4px] border border-accent bg-surface p-4">
+        <div className="flex items-baseline justify-between gap-2">
+          <span className="text-sm font-semibold text-ink">
+            Standard Admission
+          </span>
+          <span className="font-mono text-base font-bold text-ink tabular-nums">
+            {formatMoney(event.priceMinor, event.currency)}
+          </span>
+        </div>
+        <p className="mt-1 text-xs text-muted">
+          Max {event.maxPerOrder} per order · Instant digital ticket codes
+        </p>
       </div>
 
       <div className="mt-4">
@@ -99,7 +115,7 @@ export function BuyPanel({ initialEvent, isFuture }: BuyPanelProps) {
         {authStatus === 'loading' ? (
           <Skeleton className="h-11 w-full" />
         ) : !isOnSale ? (
-          <p className="rounded-[8px] bg-surface-alt px-3.5 py-2.5 text-sm text-muted">
+          <p className="rounded-[4px] bg-surface-alt px-3.5 py-2.5 text-sm text-muted">
             Tickets are not on sale.
           </p>
         ) : isSoldOut ? (
@@ -112,29 +128,32 @@ export function BuyPanel({ initialEvent, isFuture }: BuyPanelProps) {
         ) : authStatus === 'unauthenticated' ? (
           <Link
             href={`/login?next=${encodeURIComponent(`/events/${event.id}`)}`}
-            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[8px] bg-accent px-4 text-sm font-medium text-white transition-colors hover:bg-accent-strong"
+            className="inline-flex min-h-[42px] w-full items-center justify-center rounded-[4px] bg-accent px-4 text-sm font-semibold text-white transition-colors duration-100 hover:bg-accent-strong"
           >
-            Log in to buy tickets
+            Sign in to reserve tickets
           </Link>
         ) : user && user.role !== 'attendee' ? (
-          <p className="rounded-[8px] bg-surface-alt px-3.5 py-2.5 text-sm text-muted">
+          <p className="rounded-[4px] bg-surface-alt px-3.5 py-2.5 text-sm text-muted">
             Only attendees can buy tickets.
           </p>
         ) : (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-ink">Quantity</span>
+              <div>
+                <p className="text-sm font-semibold text-ink">Quantity</p>
+                <p className="text-xs text-muted">Standard Admission</p>
+              </div>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                   disabled={clampedQty <= 1 || createOrderMutation.isPending}
                   aria-label="Decrease quantity"
-                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] border border-border bg-surface text-ink hover:bg-surface-alt disabled:opacity-50"
+                  className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-[4px] border border-border bg-surface text-ink hover:border-outline hover:bg-surface-alt disabled:opacity-50"
                 >
                   <Minus className="h-4 w-4" aria-hidden="true" />
                 </button>
-                <span className="w-8 text-center text-base font-semibold text-ink tabular-nums">
+                <span className="w-8 text-center font-mono text-base font-bold text-ink tabular-nums">
                   {clampedQty}
                 </span>
                 <button
@@ -146,18 +165,28 @@ export function BuyPanel({ initialEvent, isFuture }: BuyPanelProps) {
                     clampedQty >= maxAllowed || createOrderMutation.isPending
                   }
                   aria-label="Increase quantity"
-                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] border border-border bg-surface text-ink hover:bg-surface-alt disabled:opacity-50"
+                  className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-[4px] border border-border bg-surface text-ink hover:border-outline hover:bg-surface-alt disabled:opacity-50"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-muted">Estimated total</span>
-              <span className="font-semibold text-ink tabular-nums">
-                {formatMoney(event.priceMinor * clampedQty, event.currency)}
-              </span>
+            <div className="space-y-2 border-t border-border/60 pt-3 text-sm">
+              <div className="flex items-center justify-between text-muted">
+                <span>
+                  {clampedQty} × Standard Admission
+                </span>
+                <span className="font-mono tabular-nums">
+                  {formatMoney(event.priceMinor * clampedQty, event.currency)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between border-t border-border/60 pt-2 text-base font-bold text-ink">
+                <span>Total</span>
+                <span className="font-mono tabular-nums">
+                  {formatMoney(event.priceMinor * clampedQty, event.currency)}
+                </span>
+              </div>
             </div>
 
             <Button
@@ -165,7 +194,9 @@ export function BuyPanel({ initialEvent, isFuture }: BuyPanelProps) {
               onClick={() => createOrderMutation.mutate(clampedQty)}
               className="w-full"
             >
-              {event.priceMinor === 0 ? 'Confirm free ticket' : 'Pay with card'}
+              {event.priceMinor === 0
+                ? `Reserve ${clampedQty} Free ${clampedQty === 1 ? 'Ticket' : 'Tickets'}`
+                : `Reserve ${clampedQty} ${clampedQty === 1 ? 'Ticket' : 'Tickets'}`}
             </Button>
 
             <p className="text-xs text-muted">

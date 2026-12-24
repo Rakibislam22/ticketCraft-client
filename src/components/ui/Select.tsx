@@ -20,7 +20,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
     <div className="space-y-1.5">
       <label
         htmlFor={selectId}
-        className="block text-sm font-medium text-ink"
+        className="block text-sm font-semibold text-ink"
       >
         {label}
       </label>
@@ -29,8 +29,8 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
         id={selectId}
         aria-invalid={error ? 'true' : undefined}
         aria-describedby={describedBy}
-        className={`min-h-[44px] w-full rounded-[8px] border bg-surface px-3 py-2 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-          error ? 'border-danger' : 'border-border'
+        className={`min-h-[42px] w-full rounded-[4px] border bg-surface px-3 py-2 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+          error ? 'border-danger' : 'border-border focus:border-outline'
         } ${className}`}
         {...props}
       >

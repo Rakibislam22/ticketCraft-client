@@ -1,10 +1,8 @@
 import Link from 'next/link';
 import {
   Briefcase,
-  Calendar,
   Cpu,
   GraduationCap,
-  MapPin,
   Music,
   Palette,
   Tag,
@@ -14,8 +12,6 @@ import {
 import { Card } from '@heroui/react';
 import type { Category, Event } from '@/types/api';
 import { CATEGORY_LABELS, formatEventDate, formatMoney } from '@/lib/format';
-import { Badge } from '@/components/ui/Badge';
-import { SeatMeter } from './SeatMeter';
 
 interface EventCardProps {
   event: Event;
@@ -34,13 +30,15 @@ const CATEGORY_ICONS: Record<Category, typeof Music> = {
 
 export function EventCard({ event }: EventCardProps) {
   const CategoryIcon = CATEGORY_ICONS[event.category] ?? Tag;
+  const isSoldOut = event.availableSeats === 0;
+  const isLow = !isSoldOut && event.availableSeats <= 20;
 
   return (
     <Link
       href={`/events/${event.id}`}
-      className="group block rounded-[8px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="group block rounded-[4px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
-      <Card className="flex h-full flex-col overflow-hidden rounded-[8px] border border-border bg-surface p-0 shadow-[0_1px_2px_rgba(22,24,29,0.04)] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-ink/25 group-hover:shadow-[0_6px_16px_rgba(22,24,29,0.06)]">
+      <Card className="flex h-full flex-col overflow-hidden rounded-[4px] border border-border bg-surface p-0 shadow-none transition-colors duration-100 group-hover:border-outline">
         <div className="relative aspect-video w-full overflow-hidden border-b border-border bg-surface-alt">
           {event.imageUrl ? (
             // Organizer-supplied image URLs can come from any external host.
@@ -48,45 +46,57 @@ export function EventCard({ event }: EventCardProps) {
             <img
               src={event.imageUrl}
               alt={event.title}
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+              className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center text-muted">
-              <CategoryIcon className="h-8 w-8" aria-hidden="true" />
+            <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-surface-alt text-muted">
+              <CategoryIcon className="h-7 w-7 text-accent" aria-hidden="true" />
+              <span className="font-mono text-[11px] uppercase tracking-wider text-outline">
+                {CATEGORY_LABELS[event.category]} · {event.city}
+              </span>
             </div>
           )}
         </div>
 
         <Card.Content className="flex flex-1 flex-col p-4">
           <div className="mb-2 flex items-center justify-between gap-2">
-            <Badge tone="neutral">{CATEGORY_LABELS[event.category]}</Badge>
-            <span className="text-sm font-semibold text-ink tabular-nums">
-              {formatMoney(event.priceMinor, event.currency)}
+            <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-rust">
+              {formatEventDate(event.startsAt)}
+            </span>
+            <span className="rounded-[2px] border border-border bg-surface-alt px-2 py-0.5 text-[11px] font-medium text-muted">
+              {CATEGORY_LABELS[event.category]}
             </span>
           </div>
 
-          <Card.Title className="line-clamp-2 text-base font-semibold text-ink transition-colors group-hover:text-accent">
+          <Card.Title className="line-clamp-2 font-display text-lg font-bold leading-snug text-ink transition-colors group-hover:text-accent">
             {event.title}
           </Card.Title>
 
-          <div className="mt-3 space-y-1.5 text-sm text-muted">
-            <p className="flex items-center gap-2">
-              <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{formatEventDate(event.startsAt)}</span>
-            </p>
-            <p className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="truncate">
-                {event.venue}, {event.city}
-              </span>
-            </p>
+          <p className="mt-1 truncate text-sm text-muted">
+            {event.venue}, {event.city}
+          </p>
+
+          <div className="mt-4 flex items-baseline justify-between border-t border-border/60 pt-3">
+            <span className="font-mono text-base font-bold text-ink tabular-nums">
+              {formatMoney(event.priceMinor, event.currency)}
+            </span>
+            <span
+              className={`font-mono text-xs font-bold tabular-nums ${
+                isSoldOut
+                  ? 'text-danger'
+                  : isLow
+                    ? 'text-rust'
+                    : 'text-muted'
+              }`}
+            >
+              {isSoldOut ? 'Sold out' : `${event.availableSeats} seats left`}
+            </span>
           </div>
 
-          <div className="mt-auto pt-4">
-            <SeatMeter
-              availableSeats={event.availableSeats}
-              totalSeats={event.totalSeats}
-            />
+          <div className="mt-3">
+            <span className="inline-flex min-h-[40px] w-full items-center justify-center rounded-[4px] bg-accent px-4 text-sm font-semibold text-white transition-colors duration-100 group-hover:bg-accent-strong">
+              Select Tickets
+            </span>
           </div>
         </Card.Content>
       </Card>
