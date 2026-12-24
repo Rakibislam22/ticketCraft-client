@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import type { Event, Order } from '@/types/api';
 import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { clientEnv } from '@/lib/env';
 import { formatMoney } from '@/lib/format';
 import { queryKeys } from '@/lib/query-keys';
 import { Badge } from '@/components/ui/Badge';
@@ -34,10 +35,48 @@ export function BuyPanel({ initialEvent, isFuture }: BuyPanelProps) {
       return res.data;
     },
     initialData: initialEvent,
-    enabled: Boolean(process.env.NEXT_PUBLIC_API_URL),
-    refetchInterval: 18_000,
+    enabled: Boolean(clientEnv.apiUrl),
+    refetchInterval: 15_000,
     refetchIntervalInBackground: false,
   });
+
+  useEffect(() => {
+    if (!clientEnv.apiUrl) {
+      return;
+    }
+
+    const source = new EventSource(
+      `${clientEnv.apiUrl}/api/events/${initialEvent.id}/stream`,
+    );
+
+    source.onmessage = (msg) => {
+      try {
+        const payload = JSON.parse(msg.data) as {
+          availableSeats?: number;
+          totalSeats?: number;
+        };
+        if (typeof payload.availableSeats === 'number') {
+          queryClient.setQueryData<Event>(
+            queryKeys.event(initialEvent.id),
+            (prev) =>
+              prev
+                ? {
+                    ...prev,
+                    availableSeats: payload.availableSeats ?? prev.availableSeats,
+                    totalSeats: payload.totalSeats ?? prev.totalSeats,
+                  }
+                : prev,
+          );
+        }
+      } catch {
+        // Ignore malformed keepalive or partial frames.
+      }
+    };
+
+    return () => {
+      source.close();
+    };
+  }, [initialEvent.id, queryClient]);
 
   const maxAllowed = Math.max(
     1,
@@ -85,7 +124,12 @@ export function BuyPanel({ initialEvent, isFuture }: BuyPanelProps) {
         <h2 className="font-display text-xl font-bold text-ink">
           Select Tickets
         </h2>
-        <span className="font-mono text-xs font-bold text-rust tabular-nums">
+        <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-rust tabular-nums">
+          <span
+            className="h-2 w-2 rounded-full bg-success"
+            aria-hidden="true"
+            title="Live seat updates"
+          />
           {event.availableSeats} / {event.totalSeats} available
         </span>
       </div>

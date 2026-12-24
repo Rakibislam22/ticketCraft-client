@@ -30,6 +30,7 @@ Dates are `YYYY-MM-DD` in `Asia/Dhaka`.
 - Admin dashboard (`/dashboard/admin`, `/dashboard/admin/users`, `/dashboard/admin/events`, `/dashboard/admin/payments`) (R1.4, R4.4).
 - Organizer dashboard (`/dashboard/organizer`, `/dashboard/organizer/events`, `/dashboard/organizer/events/new`, `/dashboard/organizer/events/[id]/edit`) (R3.1, R3.4).
 - Attendee dashboard (`/dashboard/attendee`, `/dashboard/attendee/orders`, `/dashboard/attendee/orders/[id]`) and Stripe return pages (`/payment/success`, `/payment/cancel`) (R1.3, R4.1, R4.2, R4.4).
+- Real-time `EventSource` seat subscription in `BuyPanel.tsx` (`GET /api/events/:id/stream`) so seat counts update live without reloading (R4.3).
 - Recharts line and bar charts (`DashboardCharts.tsx`) on Organizer Overview (`/dashboard/organizer`) and Admin Platform Overview (`/dashboard/admin`) (R1.3).
 - Custom `not-found.tsx` and `error.tsx` pages and production `README.md` for Vercel deployment (R5.1, R5.4).
 - Event details modal on `/dashboard/admin/events` so admins can inspect all event fields (image, description, venue, Dhaka time, seats, price, organizer) before approving or rejecting.
