@@ -11,7 +11,6 @@ import {
   Menu,
   PlusCircle,
   ShoppingBag,
-  Ticket,
   Users,
   X,
 } from 'lucide-react';
@@ -90,15 +89,6 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between p-4">
       <div>
-        <div className="mb-5 flex items-center gap-2.5 px-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-[4px] bg-accent text-white">
-            <Ticket className="h-3.5 w-3.5" aria-hidden="true" />
-          </span>
-          <span className="font-display text-base font-bold text-ink">
-            TicketCraft
-          </span>
-        </div>
-
         <nav className="space-y-1" aria-label="Dashboard">
           {menu.map((item) => {
             const Icon = item.icon;
@@ -144,8 +134,8 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
-      <div className="mb-4 flex items-center justify-between lg:hidden">
+    <div className="mx-auto max-w-7xl">
+      <div className="flex items-center justify-between px-4 pt-4 lg:hidden">
         <button
           type="button"
           onClick={() => setDrawerOpen(true)}
@@ -187,12 +177,14 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-8 lg:flex-row">
-        <aside className="hidden w-60 shrink-0 self-start rounded-[4px] border border-border bg-surface lg:block">
+      <div className="flex flex-col lg:flex-row lg:items-start">
+        <aside className="hidden w-60 shrink-0 border-r border-border bg-surface lg:sticky lg:top-[65px] lg:block lg:h-[calc(100dvh-65px)]">
           {sidebarContent}
         </aside>
 
-        <div className="min-w-0 flex-1">{children}</div>
+        <div className="min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8">
+          {children}
+        </div>
       </div>
     </div>
   );
