@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import {
   Instrument_Sans,
@@ -43,7 +44,13 @@ export default function RootLayout({
     >
       <body className="flex min-h-full flex-col bg-bg text-ink">
         <AppProviders>
-          <Navbar />
+          <Suspense
+            fallback={
+              <div className="h-16 border-b border-border bg-surface" />
+            }
+          >
+            <Navbar />
+          </Suspense>
           <main className="flex-1">{children}</main>
           <Footer />
         </AppProviders>
