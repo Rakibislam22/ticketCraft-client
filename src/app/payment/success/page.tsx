@@ -4,13 +4,14 @@ import { Suspense, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, Ticket } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import type { Order } from '@/types/api';
 import { api, ApiError } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
 import { queryKeys } from '@/lib/query-keys';
 import { PrivateRoute } from '@/components/layout/PrivateRoute';
 import { RoleGuard } from '@/components/layout/RoleGuard';
+import { TicketPassList } from '@/components/orders/TicketPassList';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { Skeleton } from '@/components/ui/Skeleton';
 
@@ -93,18 +94,13 @@ function PaymentSuccessContent() {
       </p>
 
       <div className="border-t border-border pt-5">
-        <h2 className="text-base font-semibold text-ink">Ticket codes</h2>
-        <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {order.ticketCodes.map((code) => (
-            <li
-              key={code}
-              className="flex items-center gap-2 rounded-[8px] border border-border bg-surface-alt px-3.5 py-2.5 font-mono text-sm font-medium text-ink"
-            >
-              <Ticket className="h-4 w-4 text-accent" aria-hidden="true" />
-              <span>{code}</span>
-            </li>
-          ))}
-        </ul>
+        <TicketPassList
+          eventTitle={order.event.title}
+          venue={order.event.venue}
+          city={order.event.city}
+          startsAt={order.event.startsAt}
+          ticketCodes={order.ticketCodes}
+        />
       </div>
 
       <div className="flex flex-wrap gap-3 pt-2">
