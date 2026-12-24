@@ -129,5 +129,5 @@ npm run dev
 
 ## Live Links
 
-- **Client App**: `<add-vercel-url-after-deploy>`
-- **Server API**: `<add-render-url-after-deploy>`
+- **Client App**: https://ticket-craft-client.vercel.app
+- **Server API**: https://ticketcraft-server.onrender.com
