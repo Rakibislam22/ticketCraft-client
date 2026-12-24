@@ -75,16 +75,21 @@ export function DashboardShell({ children }: { children: ReactNode }) {
 
   const menu = MENU_BY_ROLE[user.role];
 
-  function isActive(href: string): boolean {
-    if (
-      href === '/dashboard/attendee' ||
-      href === '/dashboard/organizer' ||
-      href === '/dashboard/admin'
-    ) {
-      return pathname === href;
+  const activeHref = menu.reduce<string | null>((best, item) => {
+    const isExact = pathname === item.href;
+    const isOverview =
+      item.href === '/dashboard/attendee' ||
+      item.href === '/dashboard/organizer' ||
+      item.href === '/dashboard/admin';
+    const isPrefix = !isOverview && pathname.startsWith(`${item.href}/`);
+    if (!isExact && !isPrefix) {
+      return best;
     }
-    return pathname === href || pathname.startsWith(`${href}/`);
-  }
+    if (!best || item.href.length > best.length) {
+      return item.href;
+    }
+    return best;
+  }, null);
 
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between p-4">
@@ -92,7 +97,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         <nav className="space-y-1" aria-label="Dashboard">
           {menu.map((item) => {
             const Icon = item.icon;
-            const active = isActive(item.href);
+            const active = activeHref === item.href;
             return (
               <Link
                 key={item.href}

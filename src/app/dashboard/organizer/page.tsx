@@ -6,6 +6,10 @@ import { ArrowRight, Calendar, CreditCard, Plus, Ticket } from 'lucide-react';
 import { api } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
 import { queryKeys } from '@/lib/query-keys';
+import {
+  SimpleBarChart,
+  SimpleLineChart,
+} from '@/components/charts/DashboardCharts';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { StatTile, StatTileSkeleton } from '@/components/ui/StatTile';
 
@@ -25,6 +29,11 @@ interface OrganizerStats {
     ticketsSold: number;
     revenueMinor: number;
   }[];
+  salesByDay: {
+    date: string;
+    ticketsSold: number;
+    revenueMinor: number;
+  }[];
 }
 
 export default function OrganizerOverviewPage() {
@@ -35,6 +44,22 @@ export default function OrganizerOverviewPage() {
       return res.data;
     },
   });
+
+  const dailyChartData =
+    data?.salesByDay.map((d) => ({
+      date: d.date,
+      label: d.date.slice(5),
+      value: Math.round(d.revenueMinor / 100),
+    })) ?? [];
+
+  const eventChartData =
+    data?.salesByEvent.slice(0, 6).map((e) => ({
+      label: e.title.length > 16 ? `${e.title.slice(0, 15)}…` : e.title,
+      value: e.ticketsSold,
+    })) ?? [];
+
+  const last14Tickets =
+    data?.salesByDay.reduce((sum, d) => sum + d.ticketsSold, 0) ?? 0;
 
   return (
     <div className="space-y-8">
@@ -92,6 +117,25 @@ export default function OrganizerOverviewPage() {
               value={data.totals.approvedEvents}
               hint={`${data.totals.pendingEvents} pending · ${data.totals.events} total`}
               icon={<Calendar className="h-4 w-4" aria-hidden="true" />}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <SimpleLineChart
+              title="Daily revenue"
+              subtitle="Last 14 days (USD)"
+              data={dailyChartData}
+              valuePrefix="$"
+              valueLabel="Revenue"
+              summary={`Tickets sold in the last 14 days: ${last14Tickets}.`}
+            />
+
+            <SimpleBarChart
+              title="Tickets sold by event"
+              subtitle="Top events"
+              data={eventChartData}
+              valueLabel="Tickets"
+              summary={`Total tickets sold across ${data.salesByEvent.length} events: ${data.totals.ticketsSold}.`}
             />
           </div>
 

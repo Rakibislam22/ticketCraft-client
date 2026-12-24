@@ -3,9 +3,14 @@
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight } from 'lucide-react';
+import type { OrderStatus } from '@/types/api';
 import { api } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
 import { queryKeys } from '@/lib/query-keys';
+import {
+  SimpleBarChart,
+  SimpleLineChart,
+} from '@/components/charts/DashboardCharts';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { StatTile, StatTileSkeleton } from '@/components/ui/StatTile';
 
@@ -23,6 +28,8 @@ interface AdminStats {
     paidOrders: number;
     revenueMinor: number;
   };
+  ordersByStatus: { status: OrderStatus; count: number }[];
+  revenueByDay: { date: string; revenueMinor: number }[];
 }
 
 export default function AdminOverviewPage() {
@@ -33,6 +40,19 @@ export default function AdminOverviewPage() {
       return res.data;
     },
   });
+
+  const revenueChartData =
+    data?.revenueByDay.map((d) => ({
+      date: d.date,
+      label: d.date.slice(5),
+      value: Math.round(d.revenueMinor / 100),
+    })) ?? [];
+
+  const statusChartData =
+    data?.ordersByStatus.map((s) => ({
+      label: s.status.charAt(0).toUpperCase() + s.status.slice(1),
+      value: s.count,
+    })) ?? [];
 
   return (
     <div className="space-y-8">
@@ -68,29 +88,50 @@ export default function AdminOverviewPage() {
           onRetry={() => refetch()}
         />
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatTile
-            label="Gross ticket volume"
-            value={formatMoney(data.totals.revenueMinor)}
-            hint={`${data.totals.paidOrders} paid orders`}
-          />
-          <StatTile
-            label="Registered users"
-            value={data.totals.users}
-            hint={`${data.totals.organizers} organizers · ${data.totals.attendees} attendees`}
-          />
-          <StatTile
-            label="Pending approvals"
-            value={data.totals.pendingEvents}
-            hint={`${data.totals.events} total events`}
-          />
-          <StatTile
-            label="Blocked accounts"
-            value={data.totals.blockedUsers}
-            tone={data.totals.blockedUsers > 0 ? 'danger' : 'default'}
-            hint="Cannot sign in or call APIs"
-          />
-        </div>
+        <>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <StatTile
+              label="Gross ticket volume"
+              value={formatMoney(data.totals.revenueMinor)}
+              hint={`${data.totals.paidOrders} paid orders`}
+            />
+            <StatTile
+              label="Registered users"
+              value={data.totals.users}
+              hint={`${data.totals.organizers} organizers · ${data.totals.attendees} attendees`}
+            />
+            <StatTile
+              label="Pending approvals"
+              value={data.totals.pendingEvents}
+              hint={`${data.totals.events} total events`}
+            />
+            <StatTile
+              label="Blocked accounts"
+              value={data.totals.blockedUsers}
+              tone={data.totals.blockedUsers > 0 ? 'danger' : 'default'}
+              hint="Cannot sign in or call APIs"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <SimpleLineChart
+              title="Platform revenue"
+              subtitle="Last 14 days (USD)"
+              data={revenueChartData}
+              valuePrefix="$"
+              valueLabel="Revenue"
+              summary={`Total verified revenue: ${formatMoney(data.totals.revenueMinor)} across ${data.totals.paidOrders} paid orders.`}
+            />
+
+            <SimpleBarChart
+              title="Orders by status"
+              subtitle="All time"
+              data={statusChartData}
+              valueLabel="Orders"
+              summary={`Total orders: ${data.totals.orders} (${data.totals.paidOrders} paid).`}
+            />
+          </div>
+        </>
       )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
