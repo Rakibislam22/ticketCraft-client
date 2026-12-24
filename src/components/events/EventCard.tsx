@@ -38,7 +38,7 @@ export function EventCard({ event }: EventCardProps) {
       href={`/events/${event.id}`}
       className="group block rounded-[4px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
-      <Card className="flex h-full flex-col overflow-hidden rounded-[4px] border border-border bg-surface p-0 shadow-none transition-colors duration-100 group-hover:border-outline">
+      <Card className="flex h-full flex-col overflow-hidden rounded-[4px] border border-border bg-surface p-0 shadow-none transition-all duration-150 group-hover:-translate-y-0.5 group-hover:border-outline motion-reduce:transform-none">
         <div className="relative aspect-video w-full overflow-hidden border-b border-border bg-surface-alt">
           {event.imageUrl ? (
             // Organizer-supplied image URLs can come from any external host.
@@ -46,7 +46,7 @@ export function EventCard({ event }: EventCardProps) {
             <img
               src={event.imageUrl}
               alt={event.title}
-              className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+              className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03] motion-reduce:transform-none"
             />
           ) : (
             <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-surface-alt text-muted">
@@ -94,8 +94,14 @@ export function EventCard({ event }: EventCardProps) {
           </div>
 
           <div className="mt-3">
-            <span className="inline-flex min-h-[40px] w-full items-center justify-center rounded-[4px] bg-accent px-4 text-sm font-semibold text-white transition-colors duration-100 group-hover:bg-accent-strong">
-              Select Tickets
+            <span className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-[4px] bg-accent px-4 text-sm font-semibold text-white transition-colors duration-100 group-hover:bg-accent-strong">
+              <span>Select Tickets</span>
+              <span
+                aria-hidden="true"
+                className="transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transform-none"
+              >
+                →
+              </span>
             </span>
           </div>
         </Card.Content>
