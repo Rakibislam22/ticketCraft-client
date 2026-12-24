@@ -36,6 +36,11 @@ interface AuthContextValue {
   bootstrapError: string | null;
   login: (email: string, password: string, next?: string | null) => Promise<void>;
   register: (input: RegisterInput, next?: string | null) => Promise<void>;
+  loginWithGoogle: (
+    idToken: string,
+    role?: 'attendee' | 'organizer',
+    next?: string | null,
+  ) => Promise<void>;
   logout: () => void;
   retry: () => void;
   clearBlockedNotice: () => void;
@@ -144,6 +149,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [router],
   );
 
+  const loginWithGoogle = useCallback(
+    async (
+      idToken: string,
+      role?: 'attendee' | 'organizer',
+      next?: string | null,
+    ) => {
+      const { data } = await api.post<AuthResponse>('/auth/google', {
+        idToken,
+        role,
+      });
+      setToken(data.token);
+      setUser(data.user);
+      setBlockedNotice(false);
+      setStatus('authenticated');
+      router.replace(safeNext(next, data.user.role));
+    },
+    [router],
+  );
+
   const logout = useCallback(() => {
     clearToken();
     queryClient.clear();
@@ -169,6 +193,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         bootstrapError,
         login,
         register,
+        loginWithGoogle,
         logout,
         retry,
         clearBlockedNotice,

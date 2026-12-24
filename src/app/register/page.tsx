@@ -1,6 +1,7 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
@@ -11,6 +12,7 @@ import { ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import { registerSchema, type RegisterValues } from '@/lib/schemas';
 import { getDashboardPath } from '@/lib/safe-next';
+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 
@@ -21,6 +23,9 @@ function RegisterForm() {
   const roleParam = searchParams.get('role');
   const initialRole = roleParam === 'organizer' ? 'organizer' : 'attendee';
 
+  const [selectedRole, setSelectedRole] = useState<'attendee' | 'organizer'>(
+    initialRole,
+  );
   const { status, user, register: registerAccount } = useAuth();
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -114,6 +119,20 @@ function RegisterForm() {
           </div>
         ) : null}
 
+        <GoogleSignInButton
+          role={selectedRole}
+          next={nextParam}
+          onErrorMessage={(msg) => setFormError(msg)}
+        />
+
+        <div className="my-5 flex items-center gap-3">
+          <div className="h-px flex-1 bg-border" />
+          <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted">
+            or email
+          </span>
+          <div className="h-px flex-1 bg-border" />
+        </div>
+
         <form
           onSubmit={handleSubmit(onSubmit)}
           className="space-y-4"
@@ -129,7 +148,9 @@ function RegisterForm() {
                   type="radio"
                   value="attendee"
                   className="sr-only"
-                  {...register('role')}
+                  {...register('role', {
+                    onChange: () => setSelectedRole('attendee'),
+                  })}
                 />
                 Attendee
               </label>
@@ -138,7 +159,9 @@ function RegisterForm() {
                   type="radio"
                   value="organizer"
                   className="sr-only"
-                  {...register('role')}
+                  {...register('role', {
+                    onChange: () => setSelectedRole('organizer'),
+                  })}
                 />
                 Organizer
               </label>

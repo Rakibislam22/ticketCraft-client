@@ -11,6 +11,7 @@ import { ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import { loginSchema, type LoginValues } from '@/lib/schemas';
 import { getDashboardPath } from '@/lib/safe-next';
+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 
@@ -115,6 +116,19 @@ function LoginForm() {
             {formError}
           </div>
         ) : null}
+
+        <GoogleSignInButton
+          next={nextParam}
+          onErrorMessage={(msg) => setFormError(msg)}
+        />
+
+        <div className="my-5 flex items-center gap-3">
+          <div className="h-px flex-1 bg-border" />
+          <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted">
+            or email
+          </span>
+          <div className="h-px flex-1 bg-border" />
+        </div>
 
         <form
           onSubmit={handleSubmit(onSubmit)}

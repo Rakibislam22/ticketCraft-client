@@ -30,6 +30,7 @@ Dates are `YYYY-MM-DD` in `Asia/Dhaka`.
 - Admin dashboard (`/dashboard/admin`, `/dashboard/admin/users`, `/dashboard/admin/events`, `/dashboard/admin/payments`) (R1.4, R4.4).
 - Organizer dashboard (`/dashboard/organizer`, `/dashboard/organizer/events`, `/dashboard/organizer/events/new`, `/dashboard/organizer/events/[id]/edit`) (R3.1, R3.4).
 - Attendee dashboard (`/dashboard/attendee`, `/dashboard/attendee/orders`, `/dashboard/attendee/orders/[id]`) and Stripe return pages (`/payment/success`, `/payment/cancel`) (R1.3, R4.1, R4.2, R4.4).
+- Google OAuth sign-in button (`@react-oauth/google`, `GoogleSignInButton`) on `/login` and `/register` (R2.2) (needs owner review).
 
 ### Changed
 - Made `Navbar` sticky (`sticky top-0 z-30`), removed the duplicate `TicketCraft` logo from the dashboard sidebar, and sized the sticky sidebar to `h-[calc(100vh-4rem)]` below the navbar so the user logout bar stays visible.
