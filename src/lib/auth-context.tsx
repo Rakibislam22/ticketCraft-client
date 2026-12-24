@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import type { User } from '@/types/api';
 import { api, ApiError } from './api';
 import { clearToken, getToken, setToken } from './auth-storage';
@@ -61,7 +62,72 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let cancelled = false;
 
-    async function bootstrap() {
+    async function handleOAuthHashOrBootstrap() {
+      if (typeof window !== 'undefined' && window.location.hash) {
+        const hashParams = new URLSearchParams(
+          window.location.hash.replace(/^#/, ''),
+        );
+        const accessToken = hashParams.get('access_token');
+        if (accessToken) {
+          window.history.replaceState(
+            null,
+            '',
+            window.location.pathname + window.location.search,
+          );
+          let savedState: {
+            role?: 'attendee' | 'organizer';
+            next?: string | null;
+          } = {};
+          try {
+            const raw = window.sessionStorage.getItem(
+              'ticketcraft_google_oauth_state',
+            );
+            if (raw) {
+              savedState = JSON.parse(raw) as typeof savedState;
+              window.sessionStorage.removeItem(
+                'ticketcraft_google_oauth_state',
+              );
+            }
+          } catch {
+            // Ignore storage errors.
+          }
+
+          setStatus('loading');
+          try {
+            const { data } = await api.post<AuthResponse>('/auth/google', {
+              accessToken,
+              role: savedState.role,
+            });
+            if (!cancelled) {
+              setToken(data.token);
+              setUser(data.user);
+              setBlockedNotice(false);
+              setStatus('authenticated');
+              toast.success('Signed in with Google.');
+              router.replace(safeNext(savedState.next, data.user.role));
+            }
+            return;
+          } catch (err) {
+            if (!cancelled) {
+              clearToken();
+              setUser(null);
+              if (err instanceof ApiError && err.code === 'USER_BLOCKED') {
+                setBlockedNotice(true);
+                router.replace('/login');
+              } else {
+                toast.error(
+                  err instanceof Error
+                    ? err.message
+                    : 'Google sign-in failed.',
+                );
+              }
+              setStatus('unauthenticated');
+            }
+            return;
+          }
+        }
+      }
+
       const token = getToken();
       if (!token) {
         if (!cancelled) {
@@ -116,11 +182,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     }
 
-    bootstrap();
+    handleOAuthHashOrBootstrap();
     return () => {
       cancelled = true;
     };
-  }, [bootstrapAttempt]);
+  }, [bootstrapAttempt, router]);
 
   const login = useCallback(
     async (email: string, password: string, next?: string | null) => {

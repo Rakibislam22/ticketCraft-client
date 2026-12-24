@@ -1,10 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useGoogleLogin } from '@react-oauth/google';
 import { toast } from 'sonner';
-import { ApiError } from '@/lib/api';
-import { useAuth } from '@/lib/auth-context';
 import { clientEnv } from '@/lib/env';
 
 interface GoogleSignInButtonProps {
@@ -12,6 +9,8 @@ interface GoogleSignInButtonProps {
   next?: string | null;
   onErrorMessage?: (message: string) => void;
 }
+
+const OAUTH_STATE_KEY = 'ticketcraft_google_oauth_state';
 
 function GoogleMark() {
   return (
@@ -39,64 +38,49 @@ function GoogleMark() {
 export function GoogleSignInButton({
   role,
   next,
-  onErrorMessage,
 }: GoogleSignInButtonProps) {
-  const { loginWithGoogle } = useAuth();
-  const [pending, setPending] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
 
-  const startGoogleLogin = useGoogleLogin({
-    onSuccess: async (tokenResponse) => {
-      setPending(true);
-      try {
-        await loginWithGoogle({ accessToken: tokenResponse.access_token }, role, next);
-        toast.success('Signed in with Google.');
-      } catch (err) {
-        if (err instanceof ApiError) {
-          if (err.code === 'USER_BLOCKED') {
-            onErrorMessage?.('Your account is blocked.');
-            return;
-          }
-          onErrorMessage?.(err.message);
-          return;
-        }
-        onErrorMessage?.('Google sign-in failed. Try again.');
-      } finally {
-        setPending(false);
-      }
-    },
-    onError: () => {
-      onErrorMessage?.(
-        'Google sign-in popup was blocked or closed. Allow popups for this site and try again.',
+  function handleGoogleRedirect() {
+    if (!clientEnv.googleClientId) {
+      toast.info(
+        'Set NEXT_PUBLIC_GOOGLE_CLIENT_ID in .env.local to enable Google Sign-In.',
       );
-    },
-  });
+      return;
+    }
 
-  if (!clientEnv.googleClientId) {
-    return (
-      <button
-        type="button"
-        onClick={() =>
-          toast.info(
-            'Set NEXT_PUBLIC_GOOGLE_CLIENT_ID in .env.local to enable Google Sign-In.',
-          )
-        }
-        className="flex min-h-[42px] w-full items-center justify-center gap-2.5 rounded-[4px] border border-border bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-outline hover:bg-surface-alt"
-      >
-        <GoogleMark />
-        <span>Continue with Google</span>
-      </button>
+    setRedirecting(true);
+    try {
+      window.sessionStorage.setItem(
+        OAUTH_STATE_KEY,
+        JSON.stringify({ role, next }),
+      );
+    } catch {
+      // Ignore storage errors in restricted browsing modes.
+    }
+
+    const params = new URLSearchParams({
+      client_id: clientEnv.googleClientId,
+      redirect_uri: window.location.origin,
+      response_type: 'token',
+      scope: 'openid email profile',
+      prompt: 'select_account',
+    });
+
+    window.location.assign(
+      `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`,
     );
   }
 
   return (
     <button
       type="button"
-      disabled={pending}
-      onClick={() => startGoogleLogin()}
+      disabled={redirecting}
+      onClick={handleGoogleRedirect}
       className="flex min-h-[42px] w-full items-center justify-center gap-2.5 rounded-[4px] border border-border bg-surface px-4 text-sm font-semibold text-ink transition-colors duration-100 hover:border-outline hover:bg-surface-alt disabled:cursor-not-allowed disabled:opacity-60"
     >
       <GoogleMark />
-      <span>{pending ? 'Signing in...' : 'Continue with Google'}</span>
+      <span>{redirecting ? 'Redirecting to Google...' : 'Continue with Google'}</span>
     </button>
   );
 }
