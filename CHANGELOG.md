@@ -50,3 +50,6 @@ Dates are `YYYY-MM-DD` in `Asia/Dhaka`.
 ### Decisions
 - Defaults D1–D14 proposed in `docs/decisions.md`; none confirmed by the owner yet.
 - `D6-v2` in `docs/decisions.md`: switched Google login method from Firebase to Google OAuth 2.0 (`@react-oauth/google`).
+
+### Docs
+- Added the `src/` project structure tree to `README.md`.
