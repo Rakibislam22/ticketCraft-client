@@ -37,7 +37,7 @@ interface AuthContextValue {
   login: (email: string, password: string, next?: string | null) => Promise<void>;
   register: (input: RegisterInput, next?: string | null) => Promise<void>;
   loginWithGoogle: (
-    idToken: string,
+    payload: { idToken?: string; accessToken?: string },
     role?: 'attendee' | 'organizer',
     next?: string | null,
   ) => Promise<void>;
@@ -151,12 +151,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loginWithGoogle = useCallback(
     async (
-      idToken: string,
+      payload: { idToken?: string; accessToken?: string },
       role?: 'attendee' | 'organizer',
       next?: string | null,
     ) => {
       const { data } = await api.post<AuthResponse>('/auth/google', {
-        idToken,
+        ...payload,
         role,
       });
       setToken(data.token);
