@@ -59,7 +59,9 @@ export function GoogleSignInButton({
           }
         }}
         onError={() => {
-          onErrorMessage?.('Google sign-in could not be completed.');
+          onErrorMessage?.(
+            'Google sign-in popup was blocked or closed. Allow popups for this site and try again.',
+          );
         }}
         width="360"
       />
